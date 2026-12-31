@@ -51,50 +51,36 @@ def meta_launch(args):
 
     # Positional arguments
     for value_list in pos_variables:
-        cmd_prefix_list = [prefix + ' {}' for prefix in cmd_prefix_list]
-        cmd_prefix_list = [prefix.format(v) for v in value_list for prefix in cmd_prefix_list]
+        cmd_prefix_list = [prefix + ' ' + v for v in value_list for prefix in cmd_prefix_list]
         if args.tag is not None:
-            value_slot = WSEP + '{}'
             cmd_suffix_list = [
-                suffix + value_slot for suffix in cmd_suffix_list
-            ]
-            cmd_suffix_list = [
-                suffix.format(v) for v in value_list for suffix in cmd_suffix_list
+                suffix + WSEP + v for v in value_list for suffix in cmd_suffix_list
             ]
 
     # Optional arguments
     for key, value_list in variables.items():
         cmd_prefix_list = [prefix + ' ' + key for prefix in cmd_prefix_list]
         if len(value_list) > 0:
-            cmd_prefix_list = [prefix + VAR_SEP + '{}' for prefix in cmd_prefix_list]
-            cmd_prefix_list = [prefix.format(v) for v in value_list for prefix in cmd_prefix_list]
+            cmd_prefix_list = [prefix + VAR_SEP + v for v in value_list for prefix in cmd_prefix_list]
         if args.tag is not None:
             if key in args.tag_args:
-                value_slot = SEP + '{}' if len(value_list) > 0 else ''
                 keyname = key.replace('_', '').replace('-', '').replace('=','_').replace('/','.')
                 cmd_suffix_list = [
-                    suffix + WSEP + keyname + value_slot for suffix in cmd_suffix_list
+                    suffix + WSEP + keyname for suffix in cmd_suffix_list
                 ]
                 if len(value_list) > 0:
                     cmd_suffix_list = [
-                        suffix.format(v) for v in value_list for suffix in cmd_suffix_list
+                        suffix + SEP + v for v in value_list for suffix in cmd_suffix_list
                     ]
             else:
                 cmd_suffix_list = [suffix for v in value_list for suffix in cmd_suffix_list]
 
     # Flag/Boolean arguments
     for flag in flag_variables:
-        cmd_prefix_list = [prefix + ' {}' for prefix in cmd_prefix_list] + cmd_prefix_list
-        cmd_prefix_list = [
-            prefix.format(flag) if '{}' in prefix else prefix
-            for prefix in cmd_prefix_list
-        ]
+        cmd_prefix_list = [prefix + ' ' + flag for prefix in cmd_prefix_list] + cmd_prefix_list
         if args.tag is not None:
             cmd_suffix_list = [
-                suffix + '{}' for suffix in cmd_suffix_list
-            ]
-            cmd_suffix_list = [
-                suffix.format(WSEP + s + flag.replace(FLAG_OFF, '').replace(FLAG_ON, ''))
+                suffix + WSEP + s + flag.replace(FLAG_OFF, '').replace(FLAG_ON, '')
                 for s in [FLAG_ON, FLAG_OFF]
                 for suffix in cmd_suffix_list
             ]

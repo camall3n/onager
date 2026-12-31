@@ -160,6 +160,18 @@ class TestPrelaunchOptionalArgs(unittest.TestCase):
         jobs = run_meta_launcher(cmd)
         self.assertEqual("echo --value 1 --tag testecho_01__value_1", jobs[0][1])
 
+    def test_braces_in_values(self):
+        cmd = "prelaunch +command echo +jobname testecho +arg-mode hydra +arg opt {name:adam} {name:sgd} +arg seed 1 +q +tag"
+        jobs = run_meta_launcher(cmd)
+        self.assertEqual(len(jobs[0]), 2)
+        self.assertEqual("echo opt={name:adam} seed=1 --tag=testecho_1__opt_{name:adam}__seed_1", jobs[0][1])
+        self.assertEqual("echo opt={name:sgd} seed=1 --tag=testecho_2__opt_{name:sgd}__seed_1", jobs[0][2])
+
+    def test_braces_in_command(self):
+        cmd = "prelaunch +command print({}) +jobname testecho +arg --test hi +q"
+        jobs = run_meta_launcher(cmd)
+        self.assertEqual("print({}) --test hi", jobs[0][1])
+
 
 if __name__ == '__main__':
     unittest.main()
